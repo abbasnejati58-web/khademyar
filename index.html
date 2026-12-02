@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خدمات‌یار | نسخه ۱ — هسته: ثبت‌نام، ثبت سفارش، قیمت‌دهی</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <style>
+        
+*{box-sizing:border-box}
+body{font-family:Tahoma,sans-serif;background:#f2f2f2;color:#222;padding:16px}
+.container{max-width:900px;margin:0 auto}
+.card{background:#fff;border:1px solid #ccc;padding:16px}
+.logo{font-size:22px;font-weight:bold;text-align:center}.subtitle{text-align:center;color:#666;margin-bottom:12px}
+h2{font-size:18px;margin:8px 0}h3{font-size:15px;margin:8px 0}
+input,textarea,select{width:100%;padding:8px;margin:4px 0;border:1px solid #999;font-family:inherit}
+textarea{min-height:80px}
+button{padding:8px 14px;margin:3px;border:1px solid #666;background:#ddd;cursor:pointer;font-family:inherit}
+button.success{background:#cfc}button.danger{background:#fcc}button.info{background:#cdf}button.warning{background:#fdc}
+button.small{padding:4px 8px}
+.tabs{display:flex;gap:4px;margin:10px 0;flex-wrap:wrap}.tabs button.active{background:#333;color:#fff}
+.section{display:none}.section.active{display:block}
+.header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ccc;padding-bottom:8px}
+.user-badge{display:flex;gap:8px;align-items:center}.avatar{display:none}
+.order-card{border:1px solid #ccc;padding:10px;margin:8px 0}
+.order-header{display:flex;justify-content:space-between}.order-meta{color:#666;font-size:13px}
+.status{padding:2px 8px;border:1px solid #999;font-size:12px}
+.error{color:#a00;padding:6px}.success{color:#060;padding:6px}
+.toast{position:fixed;top:10px;left:50%;transform:translateX(-50%) translateY(-100px);background:#333;color:#fff;padding:10px 18px;z-index:9999;transition:transform .3s}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.empty-state{text-align:center;color:#888;padding:20px}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap}
+#tab-admin,#admin-panel,[onclick^="resolveDispute"],#chat-area,#open-chat-container,#unread-badge,[onclick^="openChat"],[onclick^="openOpenOrderChat"],[onclick^="payOrder"],[onclick^="completeOrder"],[onclick^="releaseOrder"],[onclick^="disputeOrder"],#orders-panel .filter-bar,#tab-finance,#finance-panel,#landing-section,#tab-profile,#profile-panel,[onclick^="showReviews"],[onclick^="showReviewModal"],#tab-technicians,#technicians-panel,.theme-toggle{display:none !important}
+</style>
+    <script src="http://localhost:5000/socket.io/socket.io.js"></script>
+</head>
+
+<body>
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="تغییر تم">🌙</button>
+    <div class="container">
+        <div class="card">
+            <div class="logo">خدمات<span>‌یار</span></div>
+            <div class="subtitle">سامانه هوشمند خدمات با پرداخت امانی</div>
+            <!-- صفحه اصلی (Landing) -->
+            <div id="landing-section">
+                <div class="landing">
+                    <div class="landing-hero">
+                        <h1>خدمات مورد نیازت رو با <span>اطمینان کامل</span> پیدا کن</h1>
+                        <p>سامانه خدمات‌یار با پرداخت امانی، امنیت مالی شما و تکنسین را تضمین می‌کند. پول تا زمان تأیید
+                            شما نزد پلتفرم می‌ماند.</p>
+                        <div class="landing-cta">
+                            <button onclick="showAuthSection('register')">شروع کنید — ثبت‌نام</button>
+                            <button onclick="showAuthSection('login')" class="secondary">ورود به حساب</button>
+                        </div>
+                    </div>
+
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">🔒</div>
+                            <h3>پرداخت امانی</h3>
+                            <p>مبلغ تا زمان تأیید خدمات نزد پلتفرم نگهداری می‌شود. خیال شما و تکنسین راحت است.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">⚖️</div>
+                            <h3>داوری منصفانه</h3>
+                            <p>در صورت اختلاف، تیم پشتیبانی با بررسی مدارک و چت، تصمیم عادلانه می‌گیرد.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">💬</div>
+                            <h3>گفتگوی مستقیم</h3>
+                            <p>قبل از پرداخت، با تکنسین در مورد مشکل و هزینه گفتگو کنید و قیمت‌ها را مقایسه کنید.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">⭐</div>
+                            <h3>امتیاز و نظرات</h3>
+                            <p>تکنسین‌ها را بر اساس امتیاز و نظرات واقعی کاربران انتخاب کنید.</p>
+                        </div>
+                    </div>
+
+                    <div class="steps-section">
+                        <h2>چطور کار می‌کند؟</h2>
+                        <div class="steps-grid">
+                            <div class="step">
+                                <div class="step-num">۱</div>
+                                <h4>ثبت درخواست</h4>
+                                <p>مشکل خود را توضیح دهید</p>
+                            </div>
+                            <div class="step">
+                                <div class="step-num">۲</div>
+                                <h4>دریافت قیمت</h4>
+                                <p>تکنسین‌ها قیمت پیشنهاد می‌دهند</p>
+                            </div>
+                            <div class="step">
+                                <div class="step-num">۳</div>
+                                <h4>پرداخت امانی</h4>
+                                <p>مبلغ نزد پلتفرم امن می‌ماند</p>
+                            </div>
+                            <div class="step">
+                                <div class="step-num">۴</div>
+                                <h4>تأیید و آزادسازی</h4>
+                                <p>پس از رضایت، پول به تکنسین می‌رسد</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بخش ورود/ثبت‌نام -->
+            <div id="auth-section" style="display:none">
+                <div class="tabs">
+                    <button onclick="showAuth('login')" id="tab-login" class="active">ورود</button>
+                    <button onclick="showAuth('register')" id="tab-register">ثبت‌نام</button>
+                </div>
+                <div id="login-form">
+                    <input id="login-phone" placeholder="شماره تلفن (مثلاً 09120000001)">
+                    <input id="login-password" type="password" placeholder="رمز عبور">
+                    <button onclick="login()" style="width:100%">ورود به حساب</button>
+                </div>
+                <div id="register-form" style="display:none">
+                    <input id="reg-name" placeholder="نام و نام خانوادگی">
+                    <input id="reg-phone" placeholder="شماره تلفن">
+                    <input id="reg-password" type="password" placeholder="رمز عبور">
+                    <select id="reg-role">
+                        <option value="customer">مشتری (درخواست خدمات)</option>
+                        <option value="technician">تکنسین (ارائه خدمات)</option>
+                    </select>
+                    <input id="reg-category" placeholder="دسته‌بندی تخصص (برای تکنسین): برق، لوله‌کشی، لوازم خانگی...">
+                    <button onclick="register()" style="width:100%">ساخت حساب</button>
+                </div>
+                <div id="auth-msg"></div>
+            </div>
+
+            <!-- بخش اپلیکیشن -->
+            <div id="app-section" style="display:none">
+                <div class="header">
+                    <div class="user-badge">
+                        <div class="avatar" id="user-avatar">U</div>
+                        <div>
+                            <div id="user-name">کاربر</div>
+                            <div class="role-tag" id="user-role">مشتری</div>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="danger small">خروج</button>
+                </div>
+
+                <div class="tabs" id="main-tabs">
+                    <button onclick="showTab('customer')" id="tab-customer" class="active">ثبت درخواست</button>
+                    <button onclick="showTab('technicians')" id="tab-technicians">تکنسین‌ها</button>
+                    <button onclick="showTab('technician')" id="tab-technician">سفارش‌های باز</button>
+                    <button onclick="showTab('orders')" id="tab-orders">سفارش‌های من <span id="unread-badge"
+                            style="display:none;background:#e53e3e;color:white;border-radius:10px;padding:1px 7px;font-size:11px;margin-right:4px">0</span></button>
+                    <button onclick="showTab('finance')" id="tab-finance">💰 مالی</button>
+                    <button onclick="showTab('profile')" id="tab-profile">پروفایل</button>
+                    <button onclick="showTab('admin')" id="tab-admin" style="display:none">مدیریت</button>
+                </div>
+
+                <!-- پنل مشتری: ثبت درخواست -->
+                <div id="customer-panel" class="section active">
+                    <h2>📝 ثبت درخواست جدید</h2>
+                    <p style="color:#718096;margin-bottom:14px;font-size:14px">مشکل خود را بنویسید تا تکنسین‌ها قیمت
+                        پیشنهاد دهند.</p>
+                    <textarea id="order-desc" placeholder="مثلاً: پریز برق آشپزخانه سوخته و جرقه می‌زند..."></textarea>
+                    <button onclick="createOrder()" class="success" style="width:100%">ثبت درخواست</button>
+                    <div id="customer-msg"></div>
+                </div>
+
+                <!-- پنل تکنسین‌ها -->
+                <div id="technicians-panel" class="section">
+                    <h2>👷 تکنسین‌های ما</h2>
+                    <div class="filter-bar">
+                        <select id="filter-cat" onchange="loadTechnicians()">
+                            <option value="">همه دسته‌بندی‌ها</option>
+                            <option value="برق">برق</option>
+                            <option value="لوله‌کشی">لوله‌کشی</option>
+                            <option value="لوازم خانگی">لوازم خانگی</option>
+                            <option value="آسانسور">آسانسور</option>
+                            <option value="نقاشی">نقاشی</option>
+                        </select>
+                    </div>
+                    <div id="technicians-list" class="tech-grid"></div>
+                </div>
+
+                <!-- پنل تکنسین: سفارش‌های باز -->
+                <div id="technician-panel" class="section">
+                    <h2>🔧 سفارش‌های باز</h2>
+                    <p style="color:#718096;margin-bottom:14px;font-size:14px">درخواست‌های مشتریان که منتظر پیشنهاد قیمت
+                        هستند.</p>
+                    <button onclick="loadOpenOrders()" class="info">بارگذاری سفارش‌های باز</button>
+                    <div id="open-orders"></div>
+                </div>
+
+                <!-- پنل سفارش‌های من -->
+                <div id="orders-panel" class="section">
+                    <h2>📋 سفارش‌های من</h2>
+                    <div class="filter-bar">
+                        <input id="search-q" placeholder="جستجو در توضیحات یا شماره سفارش...">
+                        <select id="search-status">
+                            <option value="all">همه وضعیت‌ها</option>
+                            <option value="open">باز</option>
+                            <option value="price_proposed">قیمت پیشنهاد شده</option>
+                            <option value="paid">پرداخت امانی</option>
+                            <option value="completed">تکمیل شده</option>
+                            <option value="released">آزاد شده</option>
+                            <option value="disputed">اختلاف</option>
+                            <option value="refunded">بازپرداخت شده</option>
+                        </select>
+                        <select id="search-sort">
+                            <option value="newest">جدیدترین</option>
+                            <option value="price_asc">ارزان‌ترین</option>
+                            <option value="price_desc">گران‌ترین</option>
+                        </select>
+                        <button onclick="loadMyOrders()" class="info small">اعمال فیلتر</button>
+                    </div>
+                    <div id="my-orders"></div>
+                    <div id="chat-area" style="display:none;margin-top:20px">
+                        <h3 id="chat-title">💬 گفتگو</h3>
+                        <div class="chat-box" id="chat-box"></div>
+                        <div class="chat-input-row">
+                            <input id="chat-input" placeholder="پیام خود را بنویسید...">
+                            <button onclick="sendMessage()" class="info">ارسال</button>
+                            <label
+                                style="cursor:pointer;padding:12px;background:#e2e8f0;border-radius:10px;font-size:18px"
+                                title="ارسال عکس">
+                                📷
+                                <input type="file" id="chat-image" accept="image/*" style="display:none"
+                                    onchange="sendChatImage()">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <!-- پنل مالی -->
+                <div id="finance-panel" class="section">
+                    <h2>💰 داشبورد مالی</h2>
+                    <div class="stats-grid" id="finance-stats"></div>
+                    <h3>📜 تاریخچه تراکنش‌ها</h3>
+                    <div id="transactions-list"></div>
+                </div>
+
+
+                <!-- پنل پروفایل -->
+                <div id="profile-panel" class="section">
+                    <h2>👤 پروفایل من</h2>
+                    <div class="stats-grid" id="profile-stats"></div>
+                    <h3>✏️ ویرایش نام</h3>
+                    <input id="profile-name" placeholder="نام جدید">
+                    <button onclick="updateProfile()" class="success">ذخیره تغییرات</button>
+                    <div id="profile-msg"></div>
+                </div>
+
+                <!-- پنل مدیر -->
+                <div id="admin-panel" class="section">
+                    <h2>⚖️ پنل مدیریت و داوری</h2>
+                    <div class="stats-grid" id="admin-stats"></div>
+                    <h3>اختلافات در انتظار داوری</h3>
+                    <button onclick="loadDisputes()" class="info">بارگذاری اختلافات</button>
+                    <div id="disputes-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API = 'http://localhost:5000/api';
+        let token = localStorage.getItem('token');
+        let currentUser = JSON.parse(localStorage.getItem('user') || 'null');
+        let currentOrderId = null;
+
+        function toast(msg, type = 'info') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast ' + type + ' show';
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '';
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        if (token && currentUser) {
+            showApp();
+        }
+
+        function showAuth(type) {
+            document.getElementById('login-form').style.display = type === 'login' ? 'block' : 'none';
+            document.getElementById('register-form').style.display = type === 'register' ? 'block' : 'none';
+            document.getElementById('tab-login').classList.toggle('active', type === 'login');
+            document.getElementById('tab-register').classList.toggle('active', type === 'register');
+            document.getElementById('auth-msg').innerHTML = '';
+        }
+
+        function showTab(name) {
+            ['customer', 'technicians', 'technician', 'orders', 'finance', 'profile', 'admin'].forEach(t => {
+                const panel = document.getElementById(t + '-panel');
+                const tab = document.getElementById('tab-' + t);
+                if (panel) panel.classList.toggle('active', t === name);
+                if (tab) tab.classList.toggle('active', t === name);
+            });
+            if (name === 'technicians') loadTechnicians();
+            if (name === 'profile') loadProfile();
+            if (name === 'admin') { loadAdminStats(); loadDisputes(); }
+            if (name === 'orders') loadMyOrders();
+            if (name === 'technician') loadOpenOrders();
+            if (name === 'finance') loadFinance();
+        }
+        async function register() {
+            const body = {
+                name: document.getElementById('reg-name').value,
+                phone: document.getElementById('reg-phone').value,
+                password: document.getElementById('reg-password').value,
+                role: document.getElementById('reg-role').value,
+                category: document.getElementById('reg-category').value || null
+            };
+            const res = await fetch(API + '/auth/register', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                document.getElementById('auth-msg').innerHTML = '<div class="success">ثبت‌نام موفق! حالا وارد شوید.</div>';
+                showAuth('login');
+            } else {
+                document.getElementById('auth-msg').innerHTML = '<div class="error">' + escapeHtml(data.error) + '</div>';
+            }
+        }
+
+        async function login() {
+            const body = {
+                phone: document.getElementById('login-phone').value,
+                password: document.getElementById('login-password').value
+            };
+            const res = await fetch(API + '/auth/login', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                token = data.token;
+                currentUser = data.user;
+                localStorage.setItem('token', token);
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                showApp();
+            } else {
+                document.getElementById('auth-msg').innerHTML = '<div class="error">' + escapeHtml(data.error) + '</div>';
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            document.getElementById('landing-section').style.display = 'block';
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('app-section').style.display = 'none';
+        }
+        function showApp() {
+            document.getElementById('landing-section').style.display = 'none';
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('app-section').style.display = 'block';
+            const roleName = currentUser.role === 'technician' ? 'تکنسین' : currentUser.role === 'admin' ? 'مدیر' : 'مشتری';
+            document.getElementById('user-name').textContent = currentUser.name;
+            document.getElementById('user-role').textContent = roleName;
+            document.getElementById('user-avatar').textContent = currentUser.name ? currentUser.name.charAt(0) : 'U';
+
+            // نمایش/مخفی کردن تب‌ها بر اساس نقش
+            if (currentUser.role === 'customer') {
+                document.getElementById('tab-customer').style.display = 'inline-block';
+                document.getElementById('tab-technicians').style.display = 'inline-block';
+                document.getElementById('tab-orders').style.display = 'inline-block';
+                document.getElementById('tab-finance').style.display = 'inline-block';
+                document.getElementById('tab-profile').style.display = 'inline-block';
+                document.getElementById('tab-technician').style.display = 'none';
+                document.getElementById('tab-admin').style.display = 'none';
+                showTab('customer');
+            } else if (currentUser.role === 'technician') {
+                document.getElementById('tab-customer').style.display = 'none';
+                document.getElementById('tab-technicians').style.display = 'none';
+                document.getElementById('tab-orders').style.display = 'inline-block';
+                document.getElementById('tab-finance').style.display = 'inline-block';
+                document.getElementById('tab-profile').style.display = 'inline-block';
+                document.getElementById('tab-technician').style.display = 'inline-block';
+                document.getElementById('tab-admin').style.display = 'none';
+                showTab('technician');
+            } else if (currentUser.role === 'admin') {
+                document.getElementById('tab-customer').style.display = 'none';
+                document.getElementById('tab-technicians').style.display = 'none';
+                document.getElementById('tab-orders').style.display = 'none';
+                document.getElementById('tab-finance').style.display = 'inline-block';
+                document.getElementById('tab-profile').style.display = 'inline-block';
+                document.getElementById('tab-technician').style.display = 'none';
+                document.getElementById('tab-admin').style.display = 'inline-block';
+                showTab('admin');
+            }
+            updateUnreadBadge();
+        }
+
+        async function createOrder() {
+            const desc = document.getElementById('order-desc').value.trim();
+            if (!desc) { toast('لطفاً توضیح مشکل را بنویسید', 'error'); return; }
+            const res = await fetch(API + '/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ description: desc })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                document.getElementById('customer-msg').innerHTML = '<div class="success">✅ درخواست با شماره #' + data.id + ' ثبت شد. تکنسین‌ها به زودی پیشنهاد می‌دهند.</div>';
+                document.getElementById('order-desc').value = '';
+                toast('درخواست ثبت شد', 'success');
+            } else {
+                document.getElementById('customer-msg').innerHTML = '<div class="error">' + escapeHtml(data.error) + '</div>';
+            }
+        }
+
+        async function loadTechnicians() {
+            const cat = document.getElementById('filter-cat').value;
+            const url = API + '/orders/technicians' + (cat ? '?category=' + encodeURIComponent(cat) : '');
+            const res = await fetch(url);
+            const techs = await res.json();
+            const el = document.getElementById('technicians-list');
+            if (!techs.length) {
+                el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="icon">👷</div>تکنسینی در این دسته‌بندی ثبت نشده.</div>';
+                return;
+            }
+            el.innerHTML = techs.map(t => {
+                const avg = parseFloat(t.avg_rating) || 0;
+                const stars = '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg));
+                return `
+      <div class="tech-card">
+        <div class="tech-avatar">${escapeHtml(t.name.charAt(0))}</div>
+        <div class="tech-name">${escapeHtml(t.name)}</div>
+        <div class="tech-cat">${escapeHtml(t.category || 'متفرقه')}</div>
+        <div style="margin-top:10px;color:#ed8936;font-size:16px">${stars}</div>
+        <div style="font-size:12px;color:#718096">${avg.toFixed(1)} از ۵ (${t.review_count} نظر)</div>
+        <button onclick="showReviews(${t.id}, '${escapeHtml(t.name)}')" class="secondary small" style="margin-top:10px">مشاهده نظرات</button>
+      </div>
+    `}).join('');
+        }
+
+        async function loadOpenOrders() {
+            const res = await fetch(API + '/orders/open', { headers: { 'Authorization': 'Bearer ' + token } });
+            const orders = await res.json();
+            const el = document.getElementById('open-orders');
+            if (!orders.length) {
+                el.innerHTML = '<div class="empty-state"><div class="icon">📭</div>سفارش بازی در انتظار نیست.</div>';
+                return;
+            }
+            el.innerHTML = orders.map(o => `
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-id">سفارش #${o.id}</span>
+          <span class="status ${o.status}">${statusFa(o.status)}</span>
+        </div>
+        <div class="order-desc">${escapeHtml(o.description)}</div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <input type="number" id="price-${o.id}" placeholder="قیمت پیشنهادی (تومان)" style="flex:1;min-width:160px;margin:0">
+          <button onclick="proposePrice(${o.id})" class="success small">پیشنهاد قیمت</button>
+          <button onclick="openOpenOrderChat(${o.id})" class="secondary small">💬 چت قبل از قیمت</button>
+        </div>
+      </div>
+    `).join('');
+
+            // اضافه کردن کادر چت مخصوص سفارش‌های باز
+            const chatContainerId = 'open-chat-container';
+            if (!document.getElementById(chatContainerId)) {
+                const div = document.createElement('div');
+                div.id = chatContainerId;
+                div.style.cssText = 'display:none;margin-top:20px;border-top:2px solid #edf2f7;padding-top:20px';
+                div.innerHTML = `
+                  <h3 id="open-chat-title">💬 گفتگو</h3>
+                  <div class="chat-box" id="open-chat-box"></div>
+                                   <div class="chat-input-row">
+                    <input id="open-chat-input" placeholder="پیام خود را بنویسید...">
+                    <button onclick="sendOpenOrderMessage()" class="info">ارسال</button>
+                    <label style="cursor:pointer;padding:12px;background:#e2e8f0;border-radius:10px;font-size:18px" title="ارسال عکس">
+                        📷
+                        <input type="file" id="open-chat-image" accept="image/*" style="display:none" onchange="sendOpenOrderImage()">
+                    </label>
+                  </div>
+                `;
+                document.getElementById('technician-panel').appendChild(div);
+            }
+        }
+
+        function statusFa(s) {
+            return { open: 'باز', price_proposed: 'قیمت پیشنهاد شده', paid: 'پرداخت امانی', completed: 'تکمیل شده', released: 'آزاد شده', disputed: 'اختلاف', refunded: 'بازپرداخت شده' }[s] || s;
+        }
+
+        async function proposePrice(orderId) {
+            const price = document.getElementById('price-' + orderId).value;
+            if (!price || price <= 0) { toast('قیمت معتبر وارد کنید', 'error'); return; }
+            const res = await fetch(API + '/orders/' + orderId + '/propose', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ price: parseInt(price) })
+            });
+            const data = await res.json();
+            if (res.ok) { toast('قیمت پیشنهاد شد ✅', 'success'); loadOpenOrders(); }
+            else { toast(data.error || 'خطا', 'error'); }
+        }
+
+        async function loadMyOrders() {
+            const q = document.getElementById('search-q')?.value || '';
+            const status = document.getElementById('search-status')?.value || 'all';
+            const sort = document.getElementById('search-sort')?.value || 'newest';
+
+            const params = new URLSearchParams();
+            if (q) params.append('q', q);
+            if (status && status !== 'all') params.append('status', status);
+            if (sort) params.append('sort', sort);
+
+            const res = await fetch(API + '/orders/my/search?' + params.toString(), {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const orders = await res.json();
+            const el = document.getElementById('my-orders');
+            if (!orders.length) {
+                el.innerHTML = '<div class="empty-state"><div class="icon">📭</div>سفارشی با این فیلتر یافت نشد.</div>';
+                return;
+            }
+            el.innerHTML = orders.map(o => `
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-id">سفارش #${o.id}</span>
+          <span class="status ${o.status}">${statusFa(o.status)}</span>
+        </div>
+        <div class="order-desc">${escapeHtml(o.description)}</div>
+        ${o.price ? `<div class="order-meta">💰 قیمت: <b>${o.price.toLocaleString('fa-IR')}</b> تومان</div>` : ''}
+        <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
+          <button onclick="openChat(${o.id})" class="secondary small">💬 چت</button>
+          ${o.status === 'price_proposed' && o.customer_id === currentUser.id ? `<button onclick="payOrder(${o.id})" class="info small">💳 پرداخت امانی</button>` : ''}
+          ${o.status === 'paid' && o.technician_id === currentUser.id ? `<button onclick="completeOrder(${o.id})" class="success small">✅ اعلام تکمیل</button>` : ''}
+          ${o.status === 'completed' && o.customer_id === currentUser.id ? `<button onclick="releaseOrder(${o.id})" class="success small">🔓 تأیید و آزادسازی</button>` : ''}
+          ${['paid', 'completed'].includes(o.status) ? `<button onclick="disputeOrder(${o.id})" class="danger small">⚠️ ثبت اختلاف</button>` : ''}
+          ${['completed', 'released'].includes(o.status) && o.customer_id === currentUser.id ? `<button onclick="showReviewModal(${o.id})" class="warning small">⭐ ثبت امتیاز</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+        }
+
+        async function payOrder(orderId) {
+            if (!confirm('مبلغ از حساب شما کسر و در امانت پلتفرم نگهداری می‌شود تا پس از تأیید شما به تکنسین پرداخت شود. ادامه؟')) return;
+            const res = await fetch(API + '/payments/' + orderId + '/pay', {
+                method: 'POST', headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+            if (res.ok) { toast('پرداخت انجام شد. مبلغ در امانت است ✅', 'success'); loadMyOrders(); }
+            else { toast(data.error, 'error'); }
+        }
+
+        async function completeOrder(orderId) {
+            const res = await fetch(API + '/payments/' + orderId + '/complete', {
+                method: 'POST', headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+            if (res.ok) { toast('تکمیل اعلام شد. منتظر تأیید مشتری ⏳', 'info'); loadMyOrders(); }
+            else { toast(data.error, 'error'); }
+        }
+
+        async function releaseOrder(orderId) {
+            if (!confirm('با تأیید شما، مبلغ امانی به تکنسین پرداخت می‌شود. مطمئنید؟')) return;
+            const res = await fetch(API + '/payments/' + orderId + '/release', {
+                method: 'POST', headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+            if (res.ok) { toast('پرداخت به تکنسین آزاد شد ✅', 'success'); loadMyOrders(); }
+            else { toast(data.error, 'error'); }
+        }
+
+        async function disputeOrder(orderId) {
+            const desc = prompt('توضیح اختلاف (مثلاً: تکنسین نیامد / کار ناقص بود):');
+            if (!desc) return;
+            const res = await fetch(API + '/payments/' + orderId + '/dispute', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ description: desc })
+            });
+            const data = await res.json();
+            if (res.ok) { toast('اختلاف ثبت شد. مدیریت بررسی می‌کند ⚖️', 'info'); loadMyOrders(); }
+            else { toast(data.error, 'error'); }
+        }
+
+               let socket = null;
+        let currentRoomOrderId = null;
+
+        function initSocket() {
+            if (socket) return;
+            socket = io('http://localhost:5000');
+
+            socket.on('connect', () => {
+                console.log('✅ WebSocket متصل شد');
+            });
+
+            socket.on('new_message', (msg) => {
+                if (msg.sender_id !== currentUser.id) {
+                    const isChatOpen = (msg.order_id === currentOrderId) || (msg.order_id === openChatOrderId);
+                    if (!isChatOpen) {
+                        toast(`💬 پیام جدید از ${msg.sender_name}`, 'info');
+                        playNotificationSound();
+                        updateUnreadBadge();
+                    }
+                }
+                if (msg.order_id === currentOrderId) {
+                    appendMessageToBox(msg);
+                }
+                if (msg.order_id === openChatOrderId) {
+                    const box = document.getElementById('open-chat-box');
+                    if (box) {
+                        if (box.querySelector('.empty-state')) box.innerHTML = '';
+                        const div = document.createElement('div');
+                        div.className = 'msg ' + (msg.sender_id === currentUser.id ? 'me' : '');
+                        div.innerHTML = renderMessage(msg);
+                        box.appendChild(div);
+                        box.scrollTop = box.scrollHeight;
+                    }
+                }
+            });
+        }  // ← این آکولاد بسته‌کننده initSocket را اضافه کنید
+
+            function renderMessage(m) {
+                let html = `<span class="sender">${escapeHtml(m.sender_name)}</span>`;
+                if (m.content) html += escapeHtml(m.content);
+                if (m.image) html += `<br><img src="${m.image}" style="max-width:200px;border-radius:8px;margin-top:6px">`;
+                return html;
+            }
+
+            function appendMessageToBox(m) {
+                const box = document.getElementById('chat-box');
+                if (box.querySelector('.empty-state')) {
+                    box.innerHTML = '';
+                }
+                const div = document.createElement('div');
+                div.className = 'msg ' + (m.sender_id === currentUser.id ? 'me' : '');
+                div.innerHTML = renderMessage(m);
+                box.appendChild(div);
+                box.scrollTop = box.scrollHeight;
+            }
+
+            async function openChat(orderId) {
+                currentOrderId = orderId;
+                setTimeout(updateUnreadBadge, 1000);
+                document.getElementById('chat-area').style.display = 'block';
+                document.getElementById('chat-title').textContent = '💬 گفتگو — سفارش #' + orderId;
+
+                initSocket();
+                // ترک اتاق قبلی
+                if (currentRoomOrderId && currentRoomOrderId !== orderId) {
+                    socket.emit('leave_order', currentRoomOrderId);
+                }
+                currentRoomOrderId = orderId;
+                socket.emit('join_order', orderId);
+
+                const res = await fetch(API + '/orders/' + orderId + '/messages', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const msgs = await res.json();
+                const box = document.getElementById('chat-box');
+                if (!msgs.length) {
+                    box.innerHTML = '<div class="empty-state">هنوز پیامی نیست. اولین پیام را بفرستید.</div>';
+                } else {
+                    box.innerHTML = msgs.map(m => `
+        <div class="msg ${m.sender_id === currentUser.id ? 'me' : ''}">
+          ${renderMessage(m)}
+        </div>
+      `).join('');
+                    box.scrollTop = box.scrollHeight;
+                }
+            }
+
+            function sendMessage() {
+                const content = document.getElementById('chat-input').value.trim();
+                if (!content) return;
+                if (!socket) initSocket();
+                socket.emit('send_message', {
+                    orderId: currentOrderId,
+                    senderId: currentUser.id,
+                    senderName: currentUser.name,
+                    content
+                });
+                document.getElementById('chat-input').value = '';
+            }
+
+            async function loadProfile() {
+                const nameInput = document.getElementById('profile-name');
+                nameInput.value = currentUser.name;
+                document.getElementById('profile-stats').innerHTML = `
+      <div class="stat-card"><div class="num">${currentUser.role === 'customer' ? '🛒' : '🔧'}</div><div class="label">${currentUser.role === 'customer' ? 'مشتری' : 'تکنسین'}</div></div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#48bb78,#38a169)"><div class="num">${escapeHtml(currentUser.phone)}</div><div class="label">شماره تلفن</div></div>
+      ${currentUser.category ? `<div class="stat-card" style="background:linear-gradient(135deg,#ed8936,#dd6b20)"><div class="num">${escapeHtml(currentUser.category)}</div><div class="label">تخصص</div></div>` : ''}
+    `;
+            }
+
+            async function updateProfile() {
+                const newName = document.getElementById('profile-name').value.trim();
+                if (!newName) { toast('نام نمی‌تواند خالی باشد', 'error'); return; }
+                const res = await fetch(API + '/auth/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ name: newName })
+                });
+                if (res.ok) {
+                    currentUser.name = newName;
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    document.getElementById('user-name').textContent = newName;
+                    toast('نام با موفقیت تغییر کرد ✅', 'success');
+                } else {
+                    toast('خطا در ذخیره', 'error');
+                }
+            }
+
+            async function loadAdminStats() {
+                const res = await fetch(API + '/payments/platform-stats', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) {
+                    document.getElementById('admin-stats').innerHTML = '<div class="error">خطا در دریافت آمار</div>';
+                    return;
+                }
+                const s = await res.json();
+                document.getElementById('admin-stats').innerHTML = `
+      <div class="stat-card">
+        <div class="num">${s.users}</div>
+        <div class="label">کاربران</div>
+      </div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#48bb78,#38a169)">
+        <div class="num">${s.orders}</div>
+        <div class="label">سفارش‌ها</div>
+      </div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#4299e1,#3182ce)">
+        <div class="num">${(parseInt(s.total_fees) || 0).toLocaleString('fa-IR')}</div>
+        <div class="label">درآمد کمیسیون (تومان)</div>
+      </div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#ed8936,#dd6b20)">
+        <div class="num">${s.held_count || 0}</div>
+        <div class="label">تراکنش امانی فعال</div>
+      </div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#f56565,#e53e3e)">
+        <div class="num">${s.openDisputes || 0}</div>
+        <div class="label">اختلافات باز</div>
+      </div>
+    `;
+            }
+
+            async function loadDisputes() {
+                const res = await fetch(API + '/payments/disputes', { headers: { 'Authorization': 'Bearer ' + token } });
+                const disputes = await res.json();
+                const el = document.getElementById('disputes-list');
+                if (!disputes.length) {
+                    el.innerHTML = '<div class="empty-state"><div class="icon">⚖️</div>اختلافی ثبت نشده است.</div>';
+                    return;
+                }
+                el.innerHTML = disputes.map(d => `
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-id">اختلاف #${d.id}</span>
+          <span class="status ${d.status === 'open' ? 'disputed' : 'released'}">${d.status === 'open' ? 'در انتظار داوری' : 'حل شده'}</span>
+        </div>
+        <div class="order-meta">📋 سفارش: ${escapeHtml(d.order_description || '-')}</div>
+        <div class="order-desc">📝 ${escapeHtml(d.description)}</div>
+        <div class="order-meta">💰 مبلغ امانی: <b>${(d.amount || 0).toLocaleString('fa-IR')}</b> تومان | وضعیت تراکنش: <span class="status ${d.tx_status}">${statusFa(d.tx_status)}</span></div>
+        ${d.status === 'open' ? `
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <button onclick="resolveDispute(${d.id}, 'refund_customer')" class="danger small">↩️ بازپرداخت به مشتری</button>
+            <button onclick="resolveDispute(${d.id}, 'pay_technician')" class="success small">✅ پرداخت به تکنسین</button>
+          </div>
+        ` : `<div class="success">حل شده: ${d.resolution === 'refund_customer' ? 'بازپرداخت به مشتری' : 'پرداخت به تکنسین'}</div>`}
+      </div>
+    `).join('');
+            }
+
+            async function resolveDispute(id, resolution) {
+                if (!confirm('مطمئنید؟ این تصمیم قطعی است.')) return;
+                const res = await fetch(API + '/payments/disputes/' + id + '/resolve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ resolution })
+                });
+                const data = await res.json();
+                if (res.ok) { toast('اختلاف حل شد ✅', 'success'); loadDisputes(); }
+                else { toast(data.error, 'error'); }
+            }
+            async function showReviews(techId, techName) {
+                const res = await fetch(API + '/payments/technicians/' + techId + '/reviews');
+                const reviews = await res.json();
+                let html = '<h3>نظرات درباره ' + escapeHtml(techName) + '</h3>';
+                if (!reviews.length) {
+                    html += '<div class="empty-state">هنوز نظری ثبت نشده.</div>';
+                } else {
+                    html += reviews.map(r => `
+        <div class="order-card">
+          <div class="order-header">
+            <span class="order-id">${escapeHtml(r.customer_name)}</span>
+            <span style="color:#ed8936">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+          </div>
+          ${r.comment ? `<div class="order-desc">${escapeHtml(r.comment)}</div>` : ''}
+          <div class="order-meta">${new Date(r.created_at).toLocaleDateString('fa-IR')}</div>
+        </div>
+      `).join('');
+                }
+                // نمایش در یک modal ساده
+                const modal = document.createElement('div');
+                modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px';
+                modal.innerHTML = `<div class="card" style="max-width:600px;width:100%;max-height:80vh;overflow-y:auto">${html}<button onclick="this.closest('div').parentElement.remove()" class="secondary" style="width:100%;margin-top:10px">بستن</button></div>`;
+                document.body.appendChild(modal);
+            }
+
+            function showReviewModal(orderId) {
+                const modal = document.createElement('div');
+                modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px';
+                modal.innerHTML = `
+      <div class="card" style="max-width:500px;width:100%">
+        <h2>⭐ ثبت امتیاز برای سفارش #${orderId}</h2>
+        <div style="text-align:center;font-size:40px;margin:20px 0;cursor:pointer" id="star-rating">
+          ${[1, 2, 3, 4, 5].map(i => `<span onclick="setRating(${i})" id="star-${i}" style="color:#cbd5e0;transition:all 0.2s">★</span>`).join('')}
+        </div>
+        <input type="hidden" id="review-rating" value="0">
+        <textarea id="review-comment" placeholder="نظر خود را بنویسید (اختیاری)..."></textarea>
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <button onclick="submitReview(${orderId})" class="success" style="flex:1">ثبت</button>
+          <button onclick="this.closest('div').parentElement.remove()" class="secondary" style="flex:1">انصراف</button>
+        </div>
+      </div>
+    `;
+                document.body.appendChild(modal);
+            }
+
+            function setRating(n) {
+                document.getElementById('review-rating').value = n;
+                for (let i = 1; i <= 5; i++) {
+                    const star = document.getElementById('star-' + i);
+                    star.style.color = i <= n ? '#ed8936' : '#cbd5e0';
+                }
+            }
+
+            async function submitReview(orderId) {
+                const rating = parseInt(document.getElementById('review-rating').value);
+                const comment = document.getElementById('review-comment').value;
+                if (!rating || rating < 1) { toast('لطفاً امتیاز را انتخاب کنید', 'error'); return; }
+                const res = await fetch(API + '/payments/' + orderId + '/review', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ rating, comment })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    toast('امتیاز شما ثبت شد ⭐', 'success');
+                    document.querySelector('div[style*="position:fixed"]').remove();
+                    loadMyOrders();
+                } else {
+                    toast(data.error || 'خطا', 'error');
+                }
+            }
+            async function loadFinance() {
+                // خلاصه مالی
+                const finRes = await fetch(API + '/payments/my-finance', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const fin = await finRes.json();
+
+                let statsHtml = '';
+                if (currentUser.role === 'technician') {
+                    statsHtml = `
+        <div class="stat-card" style="background:linear-gradient(135deg,#48bb78,#38a169)">
+          <div class="num">${(parseInt(fin.total_earned) || 0).toLocaleString('fa-IR')}</div>
+          <div class="label">درآمد کل (تومان)</div>
+        </div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#ed8936,#dd6b20)">
+          <div class="num">${(parseInt(fin.pending_amount) || 0).toLocaleString('fa-IR')}</div>
+          <div class="label">در انتظار آزادسازی (تومان)</div>
+        </div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#4299e1,#3182ce)">
+          <div class="num">${(parseInt(fin.total_fees) || 0).toLocaleString('fa-IR')}</div>
+          <div class="label">کمیسیون کسرشده (تومان)</div>
+        </div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+          <div class="num">${fin.completed_count || 0}</div>
+          <div class="label">سفارش تکمیل‌شده</div>
+        </div>
+      `;
+                } else {
+                    statsHtml = `
+        <div class="stat-card" style="background:linear-gradient(135deg,#48bb78,#38a169)">
+          <div class="num">${(parseInt(fin.total_paid) || 0).toLocaleString('fa-IR')}</div>
+          <div class="label">مجموع پرداختی (تومان)</div>
+        </div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#ed8936,#dd6b20)">
+          <div class="num">${(parseInt(fin.held_amount) || 0).toLocaleString('fa-IR')}</div>
+          <div class="label">در امانت (تومان)</div>
+        </div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#4299e1,#3182ce)">
+          <div class="num">${(parseInt(fin.refunded_amount) || 0).toLocaleString('fa-IR')}</div>
+          <div class="label">بازپرداخت‌شده (تومان)</div>
+        </div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+          <div class="num">${fin.total_transactions || 0}</div>
+          <div class="label">تعداد تراکنش</div>
+        </div>
+      `;
+                }
+                document.getElementById('finance-stats').innerHTML = statsHtml;
+
+                // تاریخچه تراکنش‌ها
+                const txRes = await fetch(API + '/payments/my-transactions', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const txs = await txRes.json();
+                const el = document.getElementById('transactions-list');
+                if (!txs.length) {
+                    el.innerHTML = '<div class="empty-state"><div class="icon">💰</div>هنوز تراکنشی ندارید.</div>';
+                    return;
+                }
+                el.innerHTML = txs.map(t => `
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-id">تراکنش #${t.id}</span>
+          <span class="status ${t.status}">${statusFa(t.status)}</span>
+        </div>
+        <div class="order-meta">📋 سفارش: ${escapeHtml(t.order_description)}</div>
+        <div class="order-meta">👤 ${currentUser.role === 'technician' ? 'مشتری: ' + escapeHtml(t.customer_name) : 'تکنسین: ' + escapeHtml(t.technician_name)}</div>
+        <div class="order-meta">💰 مبلغ کل: <b>${parseInt(t.amount).toLocaleString('fa-IR')}</b> تومان</div>
+        ${currentUser.role === 'technician'
+                        ? `<div class="order-meta">💵 سهم شما: <b>${parseInt(t.technician_payout).toLocaleString('fa-IR')}</b> تومان (کمیسیون: ${parseInt(t.platform_fee).toLocaleString('fa-IR')} تومان)</div>`
+                        : ''}
+        <div class="order-meta">📅 ${new Date(t.created_at).toLocaleDateString('fa-IR')}</div>
+      </div>
+    `).join('');
+            }
+            function showAuthSection(type) {
+                document.getElementById('landing-section').style.display = 'none';
+                document.getElementById('auth-section').style.display = 'block';
+                document.getElementById('app-section').style.display = 'none';
+                showAuth(type || 'login');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            let openChatOrderId = null;
+
+            function openOpenOrderChat(orderId) {
+                openChatOrderId = orderId;
+                const container = document.getElementById('open-chat-container');
+                container.style.display = 'block';
+                document.getElementById('open-chat-title').textContent = '💬 گفتگو — سفارش #' + orderId;
+
+                initSocket();
+                socket.emit('join_order', orderId);
+
+                fetch(API + '/orders/' + orderId + '/messages', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                }).then(r => r.json()).then(msgs => {
+                    const box = document.getElementById('open-chat-box');
+                    if (!msgs.length) {
+                        box.innerHTML = '<div class="empty-state">هنوز پیامی نیست. اولین پیام را بفرستید.</div>';
+                    } else {
+                        box.innerHTML = msgs.map(m => `
+                      <div class="msg ${m.sender_id === currentUser.id ? 'me' : ''}">
+                        ${renderMessage(m)}
+                      </div>
+                    `).join('');
+                        box.scrollTop = box.scrollHeight;
+                    }
+                });
+            }
+
+            function sendOpenOrderMessage() {
+                const input = document.getElementById('open-chat-input');
+                const content = input.value.trim();
+                if (!content) return;
+                if (!socket) initSocket();
+                socket.emit('send_message', {
+                    orderId: openChatOrderId,
+                    senderId: currentUser.id,
+                    senderName: currentUser.name,
+                    content
+                });
+                input.value = '';
+            }
+            function fileToBase64(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            async function sendChatImage() {
+                const fileInput = document.getElementById('chat-image');
+                const file = fileInput.files[0];
+                if (!file) return;
+                if (file.size > 2 * 1024 * 1024) {
+                    toast('حجم عکس باید کمتر از ۲ مگابایت باشد', 'error');
+                    fileInput.value = '';
+                    return;
+                }
+                const base64 = await fileToBase64(file);
+                if (!socket) initSocket();
+                socket.emit('send_message', {
+                    orderId: currentOrderId,
+                    senderId: currentUser.id,
+                    senderName: currentUser.name,
+                    content: '',
+                    image: base64
+                });
+                fileInput.value = '';
+            }
+
+            async function sendOpenOrderImage() {
+                const fileInput = document.getElementById('open-chat-image');
+                const file = fileInput.files[0];
+                if (!file) return;
+                if (file.size > 2 * 1024 * 1024) {
+                    toast('حجم عکس باید کمتر از ۲ مگابایت باشد', 'error');
+                    fileInput.value = '';
+                    return;
+                }
+                const base64 = await fileToBase64(file);
+                if (!socket) initSocket();
+                socket.emit('send_message', {
+                    orderId: openChatOrderId,
+                    senderId: currentUser.id,
+                    senderName: currentUser.name,
+                    content: '',
+                    image: base64
+                });
+                fileInput.value = '';
+            }
+            // ===== مدیریت تم (Dark Mode) =====
+            function initTheme() {
+                const saved = localStorage.getItem('theme');
+                if (saved === 'dark') {
+                    document.body.classList.add('dark-mode');
+                    document.getElementById('theme-toggle').textContent = '☀️';
+                }
+            }
+
+            function toggleTheme() {
+                const body = document.body;
+                const btn = document.getElementById('theme-toggle');
+                if (body.classList.contains('dark-mode')) {
+                    body.classList.remove('dark-mode');
+                    localStorage.setItem('theme', 'light');
+                    btn.textContent = '🌙';
+                    toast('حالت روز فعال شد ☀️', 'info');
+                } else {
+                    body.classList.add('dark-mode');
+                    localStorage.setItem('theme', 'dark');
+                    btn.textContent = '☀️';
+                    toast('حالت شب فعال شد 🌙', 'info');
+                }
+            }
+
+            // فراخوانی هنگام بارگذاری
+            initTheme();
+            // ===== اعلان‌ها =====
+            function playNotificationSound() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.value = 800;
+                    osc.type = 'sine';
+                    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 0.3);
+                } catch (e) {
+                    console.log('صدا پخش نشد:', e);
+                }
+            }
+
+            async function updateUnreadBadge() {
+                try {
+                    const res = await fetch(API + '/orders/unread-count', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    const data = await res.json();
+                    const badge = document.getElementById('unread-badge');
+                    if (data.count > 0) {
+                        badge.textContent = data.count;
+                        badge.style.display = 'inline-block';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                } catch (e) {
+                    console.log('خطا در شمارش:', e);
+                }
+            }
+
+            // به‌روزرسانی هر ۱۰ ثانیه
+            setInterval(() => {
+                if (token && currentUser) updateUnreadBadge();
+            }, 10000);
+    </script>
+<script>
+if (!(token && currentUser)) showAuthSection('login');
+const _lo = logout; logout = function () { _lo(); showAuthSection('login'); };
+</script>
+</body>
+
+</html>
