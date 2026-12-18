@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>خدمات‌یار | نسخه ۵ — صفحه‌ی معرفی و حالت شب</title>
+    <title>خدمات‌یار | سامانه خدمات با پرداخت امانی</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
     <style>
         * {
@@ -885,7 +885,115 @@
             color: #fbbf24;
         }
 
-        </style>
+        /* ===== انیمیشن‌های نرم‌تر ===== */
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .order-card {
+            animation: slideInRight 0.35s ease-out;
+        }
+
+        .tech-card {
+            animation: slideInRight 0.35s ease-out;
+        }
+
+        .msg {
+            animation: slideInRight 0.25s ease-out;
+        }
+
+        .stat-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .feature-icon {
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.2) rotate(-5deg);
+            animation: bounce 1s ease infinite;
+        }
+
+        button {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        button:hover {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .avatar {
+            transition: all 0.3s;
+        }
+
+        .avatar:hover {
+            transform: rotate(360deg) scale(1.1);
+        }
+
+        .status {
+            transition: all 0.3s;
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Fade in برای toast */
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .toast.show {
+            animation: toastIn 0.3s ease-out;
+        }
+    </style>
     <script src="http://localhost:5000/socket.io/socket.io.js"></script>
 </head>
 
